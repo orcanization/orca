@@ -69,8 +69,8 @@ async function setup(ctx: PluginContext) {
 }
 
 async function initDatabase(ctx: PluginContext) {
-    await ctx.pluginDb.execute(sql`
-        CREATE TABLE IF NOT EXISTS ${tableName} (
+    await ctx.pluginDb.unsafe(`
+        CREATE TABLE IF NOT EXISTS "${tableName}" (
             id            SERIAL PRIMARY KEY,
             user_id       INTEGER NOT NULL,
             username      TEXT    NOT NULL UNIQUE,
