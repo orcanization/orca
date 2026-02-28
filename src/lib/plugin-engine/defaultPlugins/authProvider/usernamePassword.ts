@@ -10,7 +10,7 @@ const tableName = "auth_password"
 const SESSION_DURATION = 1000 * 60 * 60 // Session expiration in ms (example: 1 hour)
 
 export const pluginAuthPlainPassword = {
-    name: "auth-plain-password",
+    name: "auth_plain_password",
     version: "0.0.1",
     setup,
 } satisfies Plugin
@@ -70,24 +70,11 @@ async function setup(ctx: PluginContext) {
 
 async function initDatabase(ctx: PluginContext) {
     await ctx.pluginDb.execute(sql`
-		CREATE TABLE IF NOT EXISTS ${tableName} (
-			id
-			SERIAL
-			PRIMARY
-			KEY,
-			user_id
-			INTEGER
-			NOT
-			NULL,
-			username
-			TEXT
-			NOT
-			NULL
-			UNIQUE,
-			password_hash
-			TEXT
-			NOT
-			NULL,
-		);
+        CREATE TABLE IF NOT EXISTS ${tableName} (
+            id            SERIAL PRIMARY KEY,
+            user_id       INTEGER NOT NULL,
+            username      TEXT    NOT NULL UNIQUE,
+            password_hash TEXT    NOT NULL
+        );
     `)
 }
