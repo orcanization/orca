@@ -9,6 +9,9 @@ const tableName = "auth_password"
 
 const SESSION_DURATION = 1000 * 60 * 60 // Session expiration in ms (example: 1 hour)
 
+/**
+ * A simple authentication provider that uses username and password.
+ */
 export const pluginAuthPlainPassword = {
     name: "auth_plain_password",
     version: "0.0.1",
