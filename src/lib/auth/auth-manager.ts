@@ -6,7 +6,7 @@ export const authProviders: Record<string, AuthProvider> = {}
 
 export async function authorizeRequest(event: RequestEvent<Record<string, never>, "/" | null>) {
     const bearerToken = event.request.headers.get("Authorization")?.split(" ")[1]
-    if (!bearerToken) throw Error("Unauthorized request")
+    if (!bearerToken) return null
 
     return await authProvider.verify(bearerToken)
 }
