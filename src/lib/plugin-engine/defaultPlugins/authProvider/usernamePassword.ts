@@ -5,6 +5,8 @@ import {compare} from "bcrypt"
 import {sessionTable, tableUser} from "$lib/server/db/schema"
 import {randomBytes} from "crypto"
 import PlainPasswordLoginButton from "$lib/plugin-engine/defaultPlugins/authProvider/PlainPasswordLoginButton.svelte"
+import LoginScreen from "$lib/plugin-engine/defaultPlugins/authProvider/LoginScreen.svelte"
+import RegisterScreen from "$lib/plugin-engine/defaultPlugins/authProvider/RegisterScreen.svelte"
 
 const tableName = "auth_password"
 
@@ -25,7 +27,9 @@ async function setup(ctx: PluginContext) {
 
     authManager.register({
         name: "plain-password",
-        loginButton: PlainPasswordLoginButton,
+        loginButtonComponent: PlainPasswordLoginButton,
+        loginScreenComponent: LoginScreen,
+        registerScreenComponent: RegisterScreen,
         login: async (request) => {
             const {username, password} = await request.json()
 
