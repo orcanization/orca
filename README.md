@@ -1,42 +1,38 @@
-# sv
+# 🦈 Orca
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Orca is a minimal team management app with focus on modularity and community driven plugin support.
 
-## Creating a project
+## 🚀 Quickstart — Local Development
 
-If you're seeing this, you've probably already done this step. Congrats!
+1. Install dependencies
 
-```sh
-# create a new project
-npx sv create my-app
+```bash
+pnpm install
 ```
 
-To recreate this project with the same configuration:
+2. Start database
 
-```sh
-# recreate this project
-pnpm dlx sv create --template minimal --types ts --add tailwindcss="plugins:none" --install pnpm orca
+```bash
+pnpm db:start
 ```
 
-## Developing
+**Default DB configuration** (from `compose.yaml`):
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+* User: `root`
+* Password: `mysecretpassword`
+* DB name: `local`
+* Port: `5432`
 
-```sh
-npm run dev
+3. Set `DATABASE_URL` environment variable
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+`drizzle.config.ts` expects the environment variable `DATABASE_URL`. Create a `.env` file in the project root or export the variable in your shell. Example `.env`:
+
+```env
+DATABASE_URL=postgres://root:mysecretpassword@localhost:5432/local
 ```
 
-## Building
+4. Start the dev server
 
-To create a production version of your app:
-
-```sh
-npm run build
+```bash
+pnpm dev
 ```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
