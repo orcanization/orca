@@ -1,5 +1,4 @@
 import type {db} from "$lib/server/db"
-import {PostgresJsDatabase} from "drizzle-orm/postgres-js"
 import type {Sql} from "postgres"
 
 export interface Plugin {
