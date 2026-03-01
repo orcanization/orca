@@ -1,9 +1,10 @@
-import {registerAuthProvider} from "$lib/auth/auth-manager"
+import { authManager} from "$lib/auth/auth-manager.js"
 import type {Plugin, PluginContext} from "$lib/plugin-engine/plugin"
 import {eq, sql} from "drizzle-orm"
 import {compare} from "bcrypt"
 import {sessionTable, tableUser} from "$lib/server/db/schema"
 import {randomBytes} from "crypto"
+import PlainPasswordLoginButton from "$lib/plugin-engine/defaultPlugins/authProvider/PlainPasswordLoginButton.svelte"
 
 const tableName = "auth_password"
 
@@ -22,8 +23,9 @@ async function setup(ctx: PluginContext) {
     console.log("INITIALISING PLUGIN auth-plain-password")
     await initDatabase(ctx)
 
-    registerAuthProvider({
+    authManager.register({
         name: "plain-password",
+        loginButton: PlainPasswordLoginButton,
         login: async (request) => {
             const {username, password} = await request.json()
 

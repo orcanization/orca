@@ -1,16 +1,27 @@
 import type {RequestEvent} from "@sveltejs/kit"
 import type {AuthProvider} from "$lib/auth/auth-provider"
 
-export let authProvider: AuthProvider
-export const authProviders: Record<string, AuthProvider> = {}
+export class AuthManager {
+    authProviders: AuthProvider[] = []
 
-export async function authorizeRequest(event: RequestEvent<Record<string, never>, "/" | null>) {
-    const bearerToken = event.request.headers.get("Authorization")?.split(" ")[1]
-    if (!bearerToken) return null
+    async authorizeRequest(event: RequestEvent) {
+        const bearerToken = event.request.headers
+            .get("Authorization")
+            ?.split(" ")[1]
 
-    return await authProvider.verify(bearerToken)
+        if (!bearerToken) return null
+
+        for (const provider of this.authProviders) {
+            const user = await provider.verify(bearerToken)
+            if (user) return user
+        }
+
+        return null
+    }
+
+    register(provider: AuthProvider) {
+        this.authProviders.push(provider)
+    }
 }
 
-export function registerAuthProvider(provider: AuthProvider) {
-
-}
+export const authManager = new AuthManager()
