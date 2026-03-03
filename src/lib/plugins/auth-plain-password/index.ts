@@ -1,12 +1,8 @@
-import { authManager} from "$lib/auth/auth-manager.js"
 import type {Plugin, PluginContext} from "$lib/plugin-engine/plugin"
 import {eq, sql} from "drizzle-orm"
 import {compare} from "bcrypt"
 import {sessionTable, tableUser} from "$lib/server/db/schema"
 import {randomBytes} from "crypto"
-import PlainPasswordLoginButton from "$lib/plugin-engine/defaultPlugins/authProvider/PlainPasswordLoginButton.svelte"
-import LoginScreen from "$lib/plugin-engine/defaultPlugins/authProvider/LoginScreen.svelte"
-import RegisterScreen from "$lib/plugin-engine/defaultPlugins/authProvider/RegisterScreen.svelte"
 
 const tableName = "auth_password"
 
@@ -15,8 +11,8 @@ const SESSION_DURATION = 1000 * 60 * 60 // Session expiration in ms (example: 1 
 /**
  * A simple authentication provider that uses username and password.
  */
-export const pluginAuthPlainPassword = {
-    name: "auth_plain_password",
+export const plugin = {
+    name: "auth-plain-password",
     version: "0.0.1",
     setup,
 } satisfies Plugin
@@ -25,24 +21,25 @@ async function setup(ctx: PluginContext) {
     console.log("INITIALISING PLUGIN auth-plain-password")
     await initDatabase(ctx)
 
-    authManager.register({
-        name: "plain-password",
-        loginButtonComponent: PlainPasswordLoginButton,
-        loginScreenComponent: LoginScreen,
-        registerScreenComponent: RegisterScreen,
+    ctx.authManager.register({
+        name: "auth-plain-password",
+        loginButtonComponent: "PlainPasswordLoginButton.svelte",
+        loginScreenComponent: "LoginScreen.svelte",
+        registerScreenComponent: "RegisterScreen.svelte",
         login: async (request) => {
             const {username, password} = await request.json()
 
-            const idents = await ctx.pluginDb.execute(sql`
+            const idents = await ctx.pluginDb.unsafe(`
 				SELECT *
 				FROM ${sql.identifier(tableName)}
-				WHERE username = ${username}
-            `)
+				WHERE username = $1
+            `, [username]
+            )
 
             if (idents.length === 0) throw new Error("Ident with username not found")
             const ident = idents[0]
 
-            const valid = compare(password, ident.password_hash as string)
+            const valid = await compare(password, ident.password_hash as string)
             if (!valid) throw new Error("Invalid password")
 
             const userId = ident.user_id as number

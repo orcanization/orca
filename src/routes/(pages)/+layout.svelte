@@ -3,7 +3,7 @@
     import * as Breadcrumb from "$lib/components/ui/breadcrumb/index.js";
     import { Separator } from "$lib/components/ui/separator/index.js";
     import * as Sidebar from "$lib/components/ui/sidebar/index.js";
-    import './layout.css';
+    import '../layout.css';
     import favicon from '$lib/assets/favicon.svg';
 
     let { children } = $props();

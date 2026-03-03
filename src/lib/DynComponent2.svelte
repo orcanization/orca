@@ -1,0 +1,1 @@
+<p>Hello from the dynamic component222</p>

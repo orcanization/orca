@@ -1,5 +1,5 @@
 <script>
-    import LoginForm from "$lib/components/block/LoginForm.svelte";
+    import LoginForm from "./LoginForm.svelte";
 
     let {data} = $props()
 </script>

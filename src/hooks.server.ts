@@ -1,9 +1,8 @@
 import type {Handle} from "@sveltejs/kit"
-import {registerPlugin} from "$lib/plugin-engine/plugin-manager"
-import {pluginAuthPlainPassword} from "$lib/plugin-engine/defaultPlugins/authProvider/usernamePassword"
+import {pluginManager} from "$lib/plugin-engine/plugin-manager"
 import {authManager} from "$lib/auth/auth-manager.js"
 
-// await registerPlugin(pluginAuthPlainPassword)
+pluginManager.loadPluginsFolder()
 
 export const handle: Handle = async ({event, resolve}) => {
     const user = await authManager.authorizeRequest(event)

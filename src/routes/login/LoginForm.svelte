@@ -3,7 +3,6 @@
     import type {HTMLFormAttributes} from "svelte/elements"
     import {Field, FieldDescription, FieldGroup} from "$lib/components/block/field"
     import {authManager} from "$lib/auth/auth-manager"
-    import Text from "$lib/components/ui/typography/Text.svelte"
     import {Alert, Description, Title} from "$lib/components/ui/alert"
 
     let {
@@ -33,7 +32,7 @@
             <Field>
                 <FieldDescription class="text-center">
                     Don't have an account?
-                    <a href="##" class="underline underline-offset-4">Sign up</a>
+                    <a href="/register" class="underline underline-offset-4">Sign up</a>
                 </FieldDescription>
             </Field>
         </FieldGroup>

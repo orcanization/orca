@@ -1,5 +1,6 @@
 import type {db} from "$lib/server/db"
 import type {Sql} from "postgres"
+import type {AuthManager} from "$lib/auth/auth-manager"
 
 export interface Plugin {
     name: string;
@@ -12,6 +13,7 @@ export interface Plugin {
 }
 
 export interface PluginContext {
+    authManager: AuthManager,
     db: typeof db;
     pluginDb: Sql<{}>
     // events: EventBus;

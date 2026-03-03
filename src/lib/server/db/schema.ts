@@ -11,6 +11,11 @@ export const project = pgTable("project", {
     workspaceId: integer("workspace_id").notNull().references(() => workspace.id)
 })
 
+export const tablePlugins = pgTable("plugin", {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+})
+
 export const task = pgTable("task", {
     id: serial("id").primaryKey(),
     projectId: integer("project_id").notNull().references(() => project.id),
