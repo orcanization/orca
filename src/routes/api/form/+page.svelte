@@ -1,1 +1,0 @@
-<p>Hi, this is a page that handles special form inputs. you cant do anything here... sorry</p>
