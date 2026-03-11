@@ -5,5 +5,10 @@ export default defineConfig({
     plugins: [sveltekit()],
     ssr: {
         noExternal: ["svelte"]
+    },
+    server: {
+        fs: {
+            allow: ["./plugins"]
+        }
     }
 })

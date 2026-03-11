@@ -9,8 +9,17 @@ export type Plugin = {
 }
 
 class PluginManager {
-
+    PACKAGES_ROOT = "./plugins"
     plugins: Plugin[] = []
+
+    resolvePluginId(name: string, version: string) {
+        return `${name}@${version}`
+    }
+
+    resolveFolder(name: string, version: string) {
+        const pluginId = this.resolvePluginId(name, version)
+        return path.join(this.PACKAGES_ROOT, pluginId)
+    }
 
     async loadPluginDir() {
         const pluginDir = path.resolve("plugins")

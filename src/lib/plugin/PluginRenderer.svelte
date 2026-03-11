@@ -8,12 +8,8 @@
     let {plugin}: Props = $props()
 
     export async function loadLazyComponent() {
-
-        const x = await fetch(`/api/plugins/${plugin.name}`)
-        console.log(await x.text())
-
-        const module = await import(/* @vite-ignore */`/api/plugins/${plugin.name}`)
-        return module.default.component
+        const module = await import(/* @vite-ignore */`/api/plugins/${plugin.name}/HelloWorld.svelte`)
+        return module.default
     }
 </script>
 

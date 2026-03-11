@@ -5,5 +5,8 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="orca-plugin" />
+    <orderEntry type="module" module-name="svelte-plugin" />
+    <orderEntry type="module" module-name="orca-plugin-v2" />
+    <orderEntry type="module" module-name="sfcdn" />
   </component>
 </module>

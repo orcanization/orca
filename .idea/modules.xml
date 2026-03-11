@@ -4,6 +4,9 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/orca.iml" filepath="$PROJECT_DIR$/.idea/orca.iml" />
       <module fileurl="file://$PROJECT_DIR$/../orca-plugin/.idea/orca-plugin.iml" filepath="$PROJECT_DIR$/../orca-plugin/.idea/orca-plugin.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../orca-plugin-v2/.idea/orca-plugin-v2.iml" filepath="$PROJECT_DIR$/../orca-plugin-v2/.idea/orca-plugin-v2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../sfcdn/.idea/sfcdn.iml" filepath="$PROJECT_DIR$/../sfcdn/.idea/sfcdn.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../svelte-plugin/.idea/svelte-plugin.iml" filepath="$PROJECT_DIR$/../svelte-plugin/.idea/svelte-plugin.iml" />
     </modules>
   </component>
 </project>
