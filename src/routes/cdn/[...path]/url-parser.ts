@@ -134,7 +134,7 @@ async function extractFlags(url: URL): Promise<Flag[]> {
     const isSvelteFile = url.pathname.endsWith(".svelte") // Importing a svelte file like /foo.svelte
     if (svelteFlag || isSvelteFile) {
         // Fetch version from npm registry
-        const {version} = await manifest(`svelte@${svelteFlag || "4"}`)
+        const {version} = await manifest(`svelte@${svelteFlag || "5"}`)
         flags.push({
             key: "svelte",
             value: version

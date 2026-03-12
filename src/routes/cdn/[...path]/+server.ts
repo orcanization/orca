@@ -1,4 +1,4 @@
-import {getUrlType, loadMetadata, URL_REGEX} from "./url-parser"
+import {getUrlType, loadMetadata} from "./url-parser"
 import {npmInstaller} from "./npm-installer"
 import path from "node:path"
 import {pluginManager} from "$lib/plugin/plugin-manager"
@@ -6,10 +6,10 @@ import {readFile} from "node:fs/promises"
 import {gzipSync} from "node:zlib"
 import {error, redirect} from "@sveltejs/kit"
 import {resolveImports} from "./import-resolver"
-import {getFlagValue, includesFlag} from "./package-metadata"
-import {compile} from "svelte/compiler"
+import {getFlagValue} from "./package-metadata"
 import {buildCdnUrl} from "./cdn-builder.ts"
 import {svelteRuntimesManager} from "./svelte-runtimes.ts"
+import {sveltePreprocess} from "svelte-preprocess"
 
 export async function GET({url}) {
     const urlType = getUrlType(url)
@@ -30,14 +30,25 @@ export async function GET({url}) {
 
     // If file is a svelte file, find the right svelte compiler version and compile it before resolving imports, since the imports in the compiled code are different than in the source code and need to be resolved differently
     const svelteVersion = getFlagValue(metadata, "svelte")
+    console.log(`Svelte version for ${metadata.name}@${metadata.version}:`, svelteVersion)
     if (svelteVersion && fullPath.endsWith(".svelte")) {
-        const compileFunction = await svelteRuntimesManager.getCompiler(svelteVersion)
-        const { js } = compileFunction(content, {
-            name: 'App',
-            filename: fullPath,
-            dev: false,
-        });
-       output = js.code
+        try {
+            const runtime = await svelteRuntimesManager.getRuntime(svelteVersion)
+            const preprocessed = await runtime.preprocess(content, sveltePreprocess({typescript: true}), {filename: fullPath})
+            const compiled = runtime.compile(preprocessed.code, {
+                name: "App",
+                filename: fullPath,
+                dev: false,
+            })
+
+            output = compiled.js.code
+        } catch (err: any) {
+            console.error("Svelte Compile Error Details:")
+            console.error("Message:", err.message)
+            console.error("Frame:", err.frame)
+            console.error("Loc:", err.loc)
+            throw err
+        }
     }
 
     const final = await resolveImports(metadata, url, fullPath, output)

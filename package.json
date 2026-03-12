@@ -28,6 +28,7 @@
 		"magic-string": "^0.30.21",
 		"pacote": "^21.4.0",
 		"resolve.exports": "^2.0.3",
+		"svelte-preprocess": "^6.0.3",
 		"tsup": "^8.5.1",
 		"type-fest": "^5.4.4",
 		"zimmerframe": "^1.1.4"

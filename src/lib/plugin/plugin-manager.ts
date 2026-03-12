@@ -1,5 +1,6 @@
 import fs from "fs"
 import path from "path"
+import {pathToFileURL} from "node:url"
 
 export type Plugin = {
     folderPath: string
@@ -48,7 +49,7 @@ class PluginManager {
     }
 
     private async importFile(filePath: string) {
-        return (await import(/* @vite-ignore */ filePath)).default
+        return (await import(/* @vite-ignore */ pathToFileURL(filePath).href)).default
     }
 
 }

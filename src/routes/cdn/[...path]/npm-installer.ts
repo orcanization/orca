@@ -34,6 +34,8 @@ class NpmInstallerQueue {
         const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm"
         await execFileAsync(npmCmd, ["install", "--ignore-scripts", "--production"], {
             cwd: folder,
+            // Enable shell specifically for Windows so it can process npm.cmd
+            shell: process.platform === "win32"
         })
     }
 }
