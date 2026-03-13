@@ -14,7 +14,7 @@ const {manifest} = pactoe
  * These file imports can avoid a specific version
  */
 export const URL_REGEX =
-    /^\/cdn\/((?<registry>npm|github)\/)?(?<name>(?:@[\w-]+\/)?[\w.-]+)(?:@(?<version>[\w.-]+))?(\/?(?<extra>[\w.\/-]+)?)$/
+    /^\/cdn\/((?<registry>npm|github)\/)?(?<name>(?:@[\w-]+\/)?[\w.-]+)(?:@(?<version>[\w.-]+))?(\/?(?<extra>[\w.\/-]+)?)(?:\?(?<query>[^#]*))?$/
 
 /**
  * Parse already-processed CDN paths to extract metadata and flags.
@@ -99,13 +99,13 @@ export async function loadMetadata(url: URL): Promise<PackageMetadata | null> {
         const packageJson = await fetchPackageInfo(metadata.name, metadata.version)
         const folder = pluginManager.resolveFolder(packageJson.name!, packageJson.version!)
         await mkdir(folder, {recursive: true})
-        metadata.extra = String(await resolvePlugin(packageJson, metadata.extra, path.join(folder, "node_modules", metadata.name)))
+        metadata.extra = String(await resolveDependencyPath(packageJson, metadata.extra, path.join(folder, "node_modules", metadata.name)))
 
         return metadata
     }
     // URL didn't match any of the parsable schemas
     console.log("No matching url schema")
-    console.log("url.pathname:", url.pathname)
+    console.log("url.pathname:", pathWithSearch)
     return null
 }
 
@@ -162,7 +162,7 @@ export async function fetchPackageInfo(name: string, version?: string) {
     return (await res.json()) as PackageJson
 }
 
-export async function resolvePlugin(pkg: PackageJson, subpath: string, packageUrlBase: string) {
+export async function resolveDependencyPath(pkg: PackageJson, subpath: string, packageUrlBase: string) {
     // Match legacy Rollup logic: pkg.svelte takes priority over pkg.exports
     if (typeof pkg.svelte === "string" && subpath === ".") {
         return pkg.svelte

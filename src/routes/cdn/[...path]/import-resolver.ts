@@ -3,7 +3,7 @@ import {walk} from "zimmerframe"
 import {type Node} from "estree-walker"
 import MagicString from "magic-string"
 import path from "path"
-import {fetchPackageInfo, loadMetadata, type PackageMetadata, resolvePlugin} from "./url-parser.ts"
+import {fetchPackageInfo, loadMetadata, type PackageMetadata, resolveDependencyPath} from "./url-parser.ts"
 import {getFlagValue} from "./package-metadata.ts"
 import {buildCdnUrl} from "./cdn-builder.ts"
 import pacote from "pacote"
@@ -47,13 +47,14 @@ export async function resolveImports(
             let dependencyMetadata = await resolveDependency(importPath, metadata, packageJson)
             const dependencyId = pluginManager.resolvePluginId(dependencyMetadata.name, dependencyMetadata.version)
 
-            const dependencyPackageJson = await fetchPackageInfo(dependencyMetadata.name, dependencyMetadata.version)
+            // const dependencyPackageJson = await fetchPackageInfo(dependencyMetadata.name, dependencyMetadata.version)
             // Package base url like /plugins/lodash@4.17.21/node_modules/lodash, subPath is the path inside the package like "chunk.js"
-            const packageUrlBase = path.join(pluginManager.PACKAGES_ROOT, dependencyId)
-            console.log("resolving a dependency " + dependencyId + " with package url base " + packageUrlBase + " and subpath " + dependencyMetadata.extra)
+            // const packageUrlBase = path.join(pluginManager.PACKAGES_ROOT, dependencyId)
 
-            let resolvedPlugin = await resolvePlugin(dependencyPackageJson, dependencyMetadata.extra, packageUrlBase)
-            console.log("Import path " + importPath + " resolved to plugin path " + resolvedPlugin + " with  plugin base url " + packageUrlBase + " and final import " + finalPath)
+            // let subPath = await resolveDependencyPath(dependencyPackageJson, dependencyMetadata.extra, packageUrlBase)
+            console.log("=============================")
+            console.log(dependencyMetadata)
+            console.log("=============================")
             // finalPath = path.join("/cdn/npm/", dependencyId, finalPath)
 
             // console.log("Resolved dependency " + importPath + " to metadata: ", dependencyMetadata, "and final path: " + finalPath)
@@ -66,6 +67,8 @@ export async function resolveImports(
             // if (!newMetadata) throw new Error("Could not load metadata for import " + importPath)
             finalPath = buildCdnUrl(url, dependencyMetadata).pathname
 
+            // Special treatment for special princesses
+            finalPath = finalPath.replace("/svelte/internal", "/src/internal")
             console.log("canonical is " + buildCdnUrl(url, dependencyMetadata).toString())
         }
 
@@ -111,7 +114,9 @@ async function resolveDependency(
 
     const {version: specificVersion} = await manifest(`${name}@${version}`)
 
+    console.log("subpath before " + importStatement)
     const subPath = importStatement.replace(`/npm/${name}`, "").replace(/^\//, "")
+    console.log("subpath after " + subPath)
 
     return {
         registry: metadata.registry,
@@ -163,6 +168,8 @@ async function resolveRelativePath(metadata: PackageMetadata, relativePath: stri
 
     const newMetadata = await loadMetadata(resolved)
     if (!newMetadata) {
+        console.error("Failed to load metadata for relative import. Resolved URL: " + resolved.toString())
+        console.error("Original metadata: ", metadata)
         throw new Error("Could not load metadata for relative import " + relativePath)
     }
     return buildCdnUrl(baseUrl, newMetadata).pathname
