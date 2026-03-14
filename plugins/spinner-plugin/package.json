@@ -1,0 +1,16 @@
+{
+  "name": "spinner-plugin",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "plugins.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node ./scripts/build-plugin.js"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0"
+  }
+}
