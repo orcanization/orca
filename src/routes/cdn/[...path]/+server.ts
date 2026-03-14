@@ -11,7 +11,20 @@ import {buildCdnUrl} from "./cdn-builder.ts"
 import {svelteRuntimesManager} from "./svelte-runtimes.ts"
 import {sveltePreprocess} from "svelte-preprocess"
 
+const cache = new Map<string, string>()
+
 export async function GET({url}) {
+    const key = url.pathname + url.search
+    if (cache.has(key)) {
+        const cached = cache.get(key)!
+        return new Response(new Uint8Array(gzipSync(cached)), {
+            headers: {
+                "Content-Type": "application/javascript",
+                "Content-Encoding": "gzip",
+            },
+        })
+    }
+
     const urlType = getUrlType(url)
 
     const metadata = await loadMetadata(url)
@@ -55,6 +68,7 @@ export async function GET({url}) {
     if (!final) {
         error(500, "Failed to resolve imports")
     }
+    cache.set(key, final)
 
     return new Response(new Uint8Array(gzipSync(final)), {
         headers: {
