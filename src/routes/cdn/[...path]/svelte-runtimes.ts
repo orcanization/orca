@@ -4,20 +4,41 @@ import {existsSync} from "node:fs"
 import {execSync} from "node:child_process"
 import {build} from "tsup"
 import {compile, type preprocess} from "svelte/compiler"
-// @ts-ignore
-import svelteRuntimes from "/svelte-runtimes/index.js"
 import {posix, win32} from "node:path"
 import type {PackageJson} from "type-fest"
+import {pathToFileURL} from "node:url"
 
 type SvelteRuntimes = Map<string, () => Promise<SvelteRuntime>>;
 type SvelteRuntime = { compile: typeof compile, preprocess: typeof preprocess }
 
-const runtimes = svelteRuntimes as SvelteRuntimes
+const runtimes: SvelteRuntimes = new Map()
 
 class SvelteRuntimesManager {
     registryUrl = "https://registry.npmjs.org/svelte"
     folder = path.join(process.cwd(), "svelte-runtimes")
     minMajorVersion = 4
+
+    constructor() {
+        this.init().then(() => {
+        })
+    }
+
+    async init() {
+        // If memory is empty but index.js exists, load it once
+        if (runtimes.size === 0 && existsSync(path.join(this.folder, "index.js"))) {
+            try {
+                const indexPath = path.join(this.folder, "index.js")
+                const module = await import(pathToFileURL(indexPath).href)
+                const diskMap = module.default as SvelteRuntimes
+                for (const [v, loader] of diskMap) {
+                    runtimes.set(v, loader)
+                }
+            } catch (e) {
+                console.warn("Could not preload runtimes map:", e)
+            }
+        }
+    }
+
 
     /**
      * Compares a semver string against a target version.
@@ -65,7 +86,8 @@ class SvelteRuntimesManager {
         for (const version of versions) {
             runtimes.set(version, async () => {
                 const modulePath = path.resolve(this.folder, version, "out.js")
-                const r = await import(`file://${modulePath}`)
+                console.log(`Importing compiler for version ${version} from ${modulePath}...`)
+                const r = await import(pathToFileURL(modulePath).href)
                 return version.startsWith("4") ? r.default : r
             })
         }
@@ -158,15 +180,14 @@ class SvelteRuntimesManager {
 
     async getRuntime(version: string): Promise<SvelteRuntime> {
         // Attempt to get the compiler
-        let loader = await runtimes.get(version)?.()
-        console.log(`Loader for version ${version}:`, loader)
-        if (loader) return loader
+        const loaderFunc = runtimes.get(version)
+        if (loaderFunc) return await loaderFunc()
 
-        // If not found, install and try exactly one more time
+        // If not found, install and try again
         await this.installCompiler(version)
 
-        loader = await runtimes.get(version)?.()
-        if (loader) return loader
+        const retryLoader = runtimes.get(version)
+        if (retryLoader) return await retryLoader()
 
         throw new Error(`Failed to load compiler version: ${version}`)
     }
