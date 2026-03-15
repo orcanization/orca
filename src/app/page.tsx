@@ -1,9 +1,10 @@
-import {loadPluginOnServer} from "@/lib/plugin-engine/loader-server"
 import {PluginContext} from "@/lib/plugin-engine/plugin-context"
+import {pluginManager} from "@/lib/plugin-engine/plugin-manager"
 
 export default async function Page() {
-    const plugin = loadPluginOnServer("team-status-plugin")
+    const plugin = pluginManager.load("team-status-plugin")
     const pluginComponent = plugin.component
+    if (!pluginComponent) throw new Error("Plugin does not have a component")
     const api = new PluginContext()
 
     const Component = pluginComponent.component
