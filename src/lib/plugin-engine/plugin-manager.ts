@@ -19,6 +19,10 @@ class PluginManager {
         for (let plugin of installedPlugins) {
             console.log(`Initializing plugin ${plugin.id}...`)
             await plugin.initPlugin?.(context)
+
+            // Add plugin as auth provider or plugin
+            if (plugin.authProvider) this.registerAuthProvider(plugin.authProvider)
+            else this.plugins.set(plugin.id, plugin)
         }
     }
 
@@ -26,7 +30,7 @@ class PluginManager {
         return Array.from(this.authProviders.values())
     }
 
-    registerAuthProvider(authProvider: AuthProviderInterface) {
+    private registerAuthProvider(authProvider: AuthProviderInterface) {
         const id = authProvider.getId()
         this.authProviders.set(id, authProvider)
     }

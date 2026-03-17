@@ -7,7 +7,7 @@ export default async function Page() {
     if (!pluginComponent) throw new Error("Plugin does not have a component")
     const api = new PluginContext()
 
-    const Component = pluginComponent.component
+    const Component = pluginComponent.getComponent
     const props = await pluginComponent.getProps?.(api) ?? {}
 
     return (

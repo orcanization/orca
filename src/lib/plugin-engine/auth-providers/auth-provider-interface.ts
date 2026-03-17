@@ -4,6 +4,6 @@ export interface AuthProviderInterface {
 
     getId(): string
 
-    getRegisterComponent(): PluginComponent<any>
+    getRegisterComponent<T>(): PluginComponent<T>
 
 }

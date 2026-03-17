@@ -1,13 +1,14 @@
 import {InitPluginContext, PluginContext} from "@/lib/plugin-engine/plugin-context"
-import React from "react"
+import {AuthProviderInterface} from "@/lib/plugin-engine/auth-providers/auth-provider-interface"
 
 export interface PluginInterface {
     id: string,
     component?: PluginComponent<any>,
-    initPlugin?: (context: InitPluginContext) => Promise<void>
+    initPlugin?: (context: InitPluginContext) => Promise<void>,
+    authProvider: AuthProviderInterface
 }
 
 export interface PluginComponent<T> {
-    component: React.FC<T>,
+    getComponent: string,
     getProps?: (context: PluginContext) => Promise<T>
 }
