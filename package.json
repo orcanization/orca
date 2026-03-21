@@ -1,0 +1,13 @@
+{
+  "name": "orca-dashboard",
+  "private": true,
+  "workspaces": [
+    "app",
+    "plugin-sdk",
+    "plugins/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w plugin-sdk && npm run build -w @orca/example-plugin && npm run build -w @orca/app",
+    "dev": "npm run build -w plugin-sdk && npm run build -w @orca/example-plugin && npm run dev -w @orca/app"
+  }
+}
