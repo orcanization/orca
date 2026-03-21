@@ -1,68 +1,66 @@
-import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord } from './load-plugins';
-import { loadPlugins, unloadInstances } from './load-plugins';
-import { AppLayout, DevPluginPanel, MainPanel, Sidebar, SidebarNav, SidebarSectionTitle } from './ui';
+import type {ComponentChildren} from "preact"
+import {useCallback, useEffect, useRef, useState} from "preact/hooks"
+import type {HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord} from "./load-plugins"
+import {loadPlugins, unloadInstances} from "./load-plugins"
+import {AppLayout, MainPanel, Sidebar} from "./ui"
 
 export function App() {
-  const [items, setItems] = useState<HostSidebarItem[]>([]);
-  const [pluginInfos, setPluginInfos] = useState<PluginLoadInfo[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+    const [items, setItems] = useState<HostSidebarItem[]>([])
+    const [pluginInfos, setPluginInfos] = useState<PluginLoadInfo[]>([])
+    const [selectedId, setSelectedId] = useState<string | null>(null)
+    const [loadError, setLoadError] = useState<string | null>(null)
 
-  const instancesRef = useRef<PluginRuntimeRecord[]>([]);
+    const instancesRef = useRef<PluginRuntimeRecord[]>([])
 
-  const runLoad = useCallback(async () => {
-    setLoadError(null);
-    unloadInstances(instancesRef.current);
-    instancesRef.current = [];
-    try {
-      const { items: next, instances, infos } = await loadPlugins();
-      instancesRef.current = instances;
-      setItems(next);
-      setPluginInfos(infos);
-      setSelectedId((prev) => {
-        if (prev && next.some((i) => i.id === prev)) return prev;
-        return next[0]?.id ?? null;
-      });
-    } catch (e: unknown) {
-      setLoadError(e instanceof Error ? e.message : 'Failed to load plugins');
-    }
-  }, []);
+    const runLoad = useCallback(async () => {
+        setLoadError(null)
+        unloadInstances(instancesRef.current)
+        instancesRef.current = []
+        try {
+            const {items: next, instances, infos} = await loadPlugins()
+            instancesRef.current = instances
+            setItems(next)
+            setPluginInfos(infos)
+            setSelectedId((prev) => {
+                if (prev && next.some((i) => i.id === prev)) return prev
+                return next[0]?.id ?? null
+            })
+        } catch (e: unknown) {
+            setLoadError(e instanceof Error ? e.message : "Failed to load plugins")
+        }
+    }, [])
 
-  useEffect(() => {
-    void runLoad();
-  }, [runLoad]);
+    useEffect(() => {
+        void runLoad()
+    }, [runLoad])
 
-  useEffect(() => {
-    const hot = import.meta.hot;
-    if (!hot) return;
-    const handler = () => {
-      void runLoad();
-    };
-    hot.on('orca:plugin-changed', handler);
-    return () => hot.off('orca:plugin-changed', handler);
-  }, [runLoad]);
+    useEffect(() => {
+        const hot = import.meta.hot
+        if (!hot) return
+        const handler = () => {
+            void runLoad()
+        }
+        hot.on("orca:plugin-changed", handler)
+        return () => hot.off("orca:plugin-changed", handler)
+    }, [runLoad])
 
-  const selected = items.find((i) => i.id === selectedId) ?? null;
+    const selected = items.find((i) => i.id === selectedId) ?? null
 
-  const mainContent: ComponentChildren = selected ? (
-    (selected.render() as ComponentChildren)
-  ) : (
-    <p class="text-zinc-500">{items.length ? 'Select a plugin' : 'No plugins loaded.'}</p>
-  );
+    const mainContent: ComponentChildren = selected ? (
+        (selected.render() as ComponentChildren)
+    ) : (
+        <p class="text-zinc-500">{items.length ? "Select a plugin" : "No plugins loaded."}</p>
+    )
 
-  return (
-    <AppLayout
-      sidebar={
-        <Sidebar>
-          <SidebarSectionTitle>Plugins</SidebarSectionTitle>
-          <DevPluginPanel plugins={pluginInfos} />
-          {loadError ? <div class="mb-2 text-sm text-red-400">{loadError}</div> : null}
-          <SidebarNav items={items} selectedId={selectedId} onSelect={setSelectedId} />
-        </Sidebar>
-      }
-      main={<MainPanel>{mainContent}</MainPanel>}
-    />
-  );
+    return (
+        <AppLayout
+            sidebar={<Sidebar loadError={loadError}
+                              setSelectedId={setSelectedId}
+                              selectedId={selectedId}
+                              pluginInfos={pluginInfos}
+                              items={items}
+            />}
+            main={<MainPanel>{mainContent}</MainPanel>}
+        />
+    )
 }
