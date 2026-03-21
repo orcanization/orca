@@ -1,7 +1,7 @@
 import {SidebarSectionTitle} from "./SidebarSectionTitle"
 import {DevPluginPanel} from "./DevPluginPanel"
 import {SidebarNav} from "./SidebarNav"
-import type {HostSidebarItem, PluginLoadInfo} from "../load-plugins"
+import type {HostSidebarItem, PluginLoadInfo} from "../plugin-engine/load-plugins"
 
 type Props = {
     pluginInfos: PluginLoadInfo[],

@@ -1,4 +1,4 @@
-import type { PluginLoadInfo } from '../load-plugins';
+import type { PluginLoadInfo } from '../plugin-engine/load-plugins';
 
 type DevPluginPanelProps = {
   plugins: PluginLoadInfo[];

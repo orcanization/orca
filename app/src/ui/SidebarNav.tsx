@@ -1,4 +1,4 @@
-import type { HostSidebarItem } from '../load-plugins';
+import type { HostSidebarItem } from '../plugin-engine/load-plugins';
 import { SidebarNavButton } from './SidebarNavButton';
 
 type SidebarNavProps = {

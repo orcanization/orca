@@ -1,7 +1,7 @@
 import type {ComponentChildren} from "preact"
 import {useCallback, useEffect, useRef, useState} from "preact/hooks"
-import type {HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord} from "./load-plugins"
-import {loadPlugins, unloadInstances} from "./load-plugins"
+import type {HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord} from "./plugin-engine/load-plugins"
+import {loadPlugins, unloadInstances} from "./plugin-engine/load-plugins"
 import {AppLayout, MainPanel, Sidebar} from "./ui"
 
 export function App() {
