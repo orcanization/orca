@@ -1,7 +1,7 @@
 import type {Metadata} from "next"
 import {Geist, Geist_Mono} from "next/font/google"
-import "./globals.css"
 import ReactGlobalProvider from "@/lib/ReactGlobalProvider"
+import "./globals.css"
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -21,22 +21,8 @@ export const metadata: Metadata = {
 export default function RootLayout({children,}: Readonly<{ children: React.ReactNode; }>) {
     return (
         <html lang="en">
-        <head>
-            <script
-                type="importmap"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        imports: {
-                            react: "https://esm.sh/react",
-                            "react/jsx-runtime": "https://esm.sh/react/jsx-runtime",
-                        },
-                    }),
-                }}
-            />
-            <title>Te</title>
-        </head>
-
         <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <h1 className="font-100">HAHAH</h1>
         <ReactGlobalProvider> {children}</ReactGlobalProvider>
         </body>
         </html>
