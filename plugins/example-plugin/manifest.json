@@ -1,0 +1,7 @@
+{
+  "id": "example-plugin",
+  "name": "Example Plugin",
+  "version": "1.0.0",
+  "entry": "./dist/plugin.js",
+  "permissions": ["read:data"]
+}

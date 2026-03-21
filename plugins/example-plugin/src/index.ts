@@ -5,13 +5,14 @@ import dayjs from 'dayjs';
  * Entry: the host calls activate() after dynamic import.
  * Use `context.preact` / `context.hooks` only — do not import `preact` here or hooks
  * will hit a different instance than the host (`__H` errors).
+ * Optional return: cleanup runs before hot reload / unload (see load-plugins.ts).
  * Extend: register more sidebar items or split views into components.
  */
-export function activate(context: PluginContext): void {
+export function activate(context: PluginContext): void | (() => void) {
   const { h } = context.preact;
   const { useEffect, useState } = context.hooks;
 
-  function ExamplePanel(props: { api: PluginContext['api'] }) {
+  function ExamplePanel(props: { api: PluginContext['api']; permissions: string[] }) {
     const { api } = props;
     const [rows, setRows] = useState<Awaited<ReturnType<typeof api.getData>>>([]);
     const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,12 @@ export function activate(context: PluginContext): void {
       'div',
       { class: 'plugin-example' },
       h('h2', null, 'Example plugin'),
+      h(
+        'p',
+        { class: 'plugin-example__muted' },
+        'Granted permissions: ',
+        h('code', null, props.permissions.length ? props.permissions.join(', ') : '(none)'),
+      ),
       h(
         'p',
         { class: 'plugin-example__hint' },
@@ -68,9 +75,13 @@ export function activate(context: PluginContext): void {
     );
   }
 
-  context.registerSidebarItem({
+  const sidebarId = context.registerSidebarItem({
     id: 'example-plugin',
     title: 'Example plugin',
-    render: () => h(ExamplePanel, { api: context.api }),
+    render: () => h(ExamplePanel, { api: context.api, permissions: context.permissions }),
   });
+
+  return () => {
+    console.log('[example-plugin] deactivate (hot reload / unload)', sidebarId);
+  };
 }

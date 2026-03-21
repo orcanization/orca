@@ -1,4 +1,4 @@
-import type { MockDataRow, PluginAPI } from '@orca/plugin-sdk';
+import { PERMISSION_READ_DATA, type MockDataRow, type PluginAPI } from '@orca/plugin-sdk';
 
 /** Simulated DB read — replace with a real client later. */
 async function mockQueryUsers(): Promise<MockDataRow[]> {
@@ -18,8 +18,17 @@ async function mockQueryUsers(): Promise<MockDataRow[]> {
   ];
 }
 
-export function createHostApi(): PluginAPI {
+/**
+ * API scoped to one plugin instance. Permission checks happen here (SDK contract).
+ * Extend: wrap new methods with the same pattern (check `permissions` then delegate).
+ */
+export function createHostApi(permissions: readonly string[]): PluginAPI {
   return {
-    getData: () => mockQueryUsers(),
+    getData: async () => {
+      if (!permissions.includes(PERMISSION_READ_DATA)) {
+        throw new Error(`Permission denied: "${PERMISSION_READ_DATA}" required for api.getData()`);
+      }
+      return mockQueryUsers();
+    },
   };
 }
