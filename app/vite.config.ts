@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
@@ -35,7 +36,7 @@ function orcaPluginHotReload(): VitePlugin {
 }
 
 export default defineConfig({
-  plugins: [preact(), orcaPluginHotReload()],
+  plugins: [preact(), tailwindcss(), orcaPluginHotReload()],
   server: {
     fs: { allow: ['..'] },
   },

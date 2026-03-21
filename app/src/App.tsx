@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord } from './load-plugins';
 import { loadPlugins, unloadInstances } from './load-plugins';
+import { AppLayout, DevPluginPanel, MainPanel, Sidebar, SidebarNav, SidebarSectionTitle } from './ui';
 
 export function App() {
   const [items, setItems] = useState<HostSidebarItem[]>([]);
@@ -33,7 +34,6 @@ export function App() {
     void runLoad();
   }, [runLoad]);
 
-  /** Hot reload: Vite server sends this when public/plugins/** changes (dev only). */
   useEffect(() => {
     const hot = import.meta.hot;
     if (!hot) return;
@@ -46,46 +46,23 @@ export function App() {
 
   const selected = items.find((i) => i.id === selectedId) ?? null;
 
+  const mainContent: ComponentChildren = selected ? (
+    (selected.render() as ComponentChildren)
+  ) : (
+    <p class="text-zinc-500">{items.length ? 'Select a plugin' : 'No plugins loaded.'}</p>
+  );
+
   return (
-    <div class="layout">
-      <aside class="sidebar">
-        <div class="sidebar__title">Plugins</div>
-        {import.meta.env.DEV ? (
-          <div class="sidebar__dev">
-            <div class="sidebar__dev-title">Dev</div>
-            <p class="sidebar__dev-hint">Run plugin build in watch mode for hot reload.</p>
-            <ul class="sidebar__dev-list">
-              {pluginInfos.map((p) => (
-                <li key={p.id} class={p.ok ? 'sidebar__dev-item is-ok' : 'sidebar__dev-item is-err'}>
-                  <span class="sidebar__dev-name">{p.name}</span>
-                  <span class="sidebar__dev-ver">v{p.version}</span>
-                  {!p.ok && p.error ? <span class="sidebar__dev-err">{p.error}</span> : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {loadError ? <div class="sidebar__error">{loadError}</div> : null}
-        <nav class="sidebar__nav">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              class={item.id === selectedId ? 'sidebar__link is-active' : 'sidebar__link'}
-              onClick={() => setSelectedId(item.id)}
-            >
-              {item.title}
-            </button>
-          ))}
-        </nav>
-      </aside>
-      <main class="main">
-        {selected ? (
-          <div class="main__content">{selected.render() as ComponentChildren}</div>
-        ) : (
-          <p class="main__empty">{items.length ? 'Select a plugin' : 'No plugins loaded.'}</p>
-        )}
-      </main>
-    </div>
+    <AppLayout
+      sidebar={
+        <Sidebar>
+          <SidebarSectionTitle>Plugins</SidebarSectionTitle>
+          <DevPluginPanel plugins={pluginInfos} />
+          {loadError ? <div class="mb-2 text-sm text-red-400">{loadError}</div> : null}
+          <SidebarNav items={items} selectedId={selectedId} onSelect={setSelectedId} />
+        </Sidebar>
+      }
+      main={<MainPanel>{mainContent}</MainPanel>}
+    />
   );
 }

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/* Include plugin packages so Tailwind sees classes used inside dynamically loaded bundles. */
+@source '../../plugins/**/*.tsx';
+
+@layer base {
+  body {
+    @apply m-0 min-h-screen bg-[#0f1419] font-sans text-zinc-100 antialiased;
+  }
+
+  #app {
+    @apply min-h-screen;
+  }
+}

@@ -1,0 +1,20 @@
+import type { HostSidebarItem } from '../load-plugins';
+import { SidebarNavButton } from './SidebarNavButton';
+
+type SidebarNavProps = {
+  items: HostSidebarItem[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+export function SidebarNav({ items, selectedId, onSelect }: SidebarNavProps) {
+  return (
+    <nav class="flex flex-col gap-1">
+      {items.map((item) => (
+        <SidebarNavButton key={item.id} active={item.id === selectedId} onClick={() => onSelect(item.id)}>
+          {item.title}
+        </SidebarNavButton>
+      ))}
+    </nav>
+  );
+}

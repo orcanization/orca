@@ -2,7 +2,7 @@ import * as hooks from 'preact/hooks';
 import * as jsxRuntime from 'preact/jsx-runtime';
 import * as preact from 'preact';
 import { App } from './App';
-import './styles.css';
+import './index.css';
 
 /**
  * Shared Preact for runtime-loaded plugins: their Vite aliases point `preact` / `preact/hooks` /
