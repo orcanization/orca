@@ -2,6 +2,7 @@ import * as hooks from 'preact/hooks';
 import * as jsxRuntime from 'preact/jsx-runtime';
 import * as preact from 'preact';
 import { App } from './App';
+import type { MockDataRow } from '@orca/plugin-sdk';
 import './index.css';
 
 /**
@@ -12,4 +13,23 @@ import './index.css';
 (globalThis as unknown as { __ORCA__: { preact: typeof preact; hooks: typeof hooks; jsxRuntime: typeof jsxRuntime } }).__ORCA__ =
   { preact, hooks, jsxRuntime };
 
-preact.render(<App />, document.getElementById('app')!);
+async function fetchServerData(): Promise<MockDataRow[]> {
+  const res = await fetch('/api/test-server-data');
+  if (!res.ok) {
+    throw new Error(`Failed to fetch server data (${res.status})`);
+  }
+  return (await res.json()) as MockDataRow[];
+}
+
+async function bootstrap() {
+  let serverData: MockDataRow[] = [];
+  try {
+    serverData = await fetchServerData();
+  } catch (error) {
+    console.error('[orca] using empty server data fallback:', error);
+  }
+
+  preact.render(<App serverData={serverData} />, document.getElementById('app')!);
+}
+
+void bootstrap();

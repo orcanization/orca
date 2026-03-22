@@ -51,7 +51,7 @@ function ExamplePanel({
                 <code>{permissions.length ? permissions.join(", ") : "(none)"}</code>
             </p>
             <p class="plugin-example__hint">
-                Data comes from <code>context.api.getData()</code> (host mock DB). Date below uses{" "}
+                Data comes from <code>context.api.getData()</code> (host server API). Date below uses{" "}
                 <code>dayjs</code> bundled with this plugin.
             </p>
             {error ? <p class="plugin-example__error">{error}</p> : null}

@@ -1,10 +1,15 @@
 import type {ComponentChildren} from "preact"
 import {useCallback, useEffect, useRef, useState} from "preact/hooks"
+import type {MockDataRow} from "@orca/plugin-sdk"
 import type {HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord} from "./plugin-engine/load-plugins"
 import {loadPlugins, unloadInstances} from "./plugin-engine/load-plugins"
 import {AppLayout, MainPanel, Sidebar} from "./ui"
 
-export function App() {
+type AppProps = {
+    serverData: MockDataRow[];
+}
+
+export function App({serverData}: AppProps) {
     const [items, setItems] = useState<HostSidebarItem[]>([])
     const [pluginInfos, setPluginInfos] = useState<PluginLoadInfo[]>([])
     const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -17,7 +22,7 @@ export function App() {
         unloadInstances(instancesRef.current)
         instancesRef.current = []
         try {
-            const {items: next, instances, infos} = await loadPlugins()
+            const {items: next, instances, infos} = await loadPlugins({serverData})
             instancesRef.current = instances
             setItems(next)
             setPluginInfos(infos)
@@ -28,7 +33,7 @@ export function App() {
         } catch (e: unknown) {
             setLoadError(e instanceof Error ? e.message : "Failed to load plugins")
         }
-    }, [])
+    }, [serverData])
 
     useEffect(() => {
         void runLoad()

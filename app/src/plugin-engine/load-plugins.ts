@@ -7,7 +7,7 @@
  *
  * Dev workflow: terminal A `npm run dev` (root), terminal B `npm run dev:plugin` (or `build:watch` in the plugin workspace).
  */
-import type {PluginContext, PluginManifest, SidebarItem} from "@orca/plugin-sdk"
+import type {MockDataRow, PluginContext, PluginManifest, SidebarItem} from "@orca/plugin-sdk"
 import * as preact from "preact"
 import * as hooks from "preact/hooks"
 import {createHostApi} from "./host-api"
@@ -33,6 +33,10 @@ export type LoadPluginsResult = {
     items: HostSidebarItem[];
     instances: PluginRuntimeRecord[];
     infos: PluginLoadInfo[];
+};
+
+export type LoadPluginsOptions = {
+    serverData: MockDataRow[];
 };
 
 type PluginModule = {
@@ -98,13 +102,13 @@ async function importPluginBundle(entryUrl: string): Promise<PluginModule> {
  * Loads every manifest in PLUGIN_MANIFEST_URLS, validates permissions, then runs activate().
  * Hot reload: the Vite plugin fires `orca:plugin-changed` → App calls this again after unloadInstances().
  */
-export async function loadPlugins(): Promise<LoadPluginsResult> {
+export async function loadPlugins(options: LoadPluginsOptions): Promise<LoadPluginsResult> {
     const items: HostSidebarItem[] = []
     const instances: PluginRuntimeRecord[] = []
     const infos: PluginLoadInfo[] = []
 
     for (const manifestPath of PLUGIN_MANIFEST_URLS) {
-        const loadInfo = await loadPluginFromManifest(manifestPath, items, instances)
+        const loadInfo = await loadPluginFromManifest(manifestPath, items, instances, options)
         infos.push(loadInfo)
     }
 
@@ -123,6 +127,7 @@ async function loadPluginFromManifest(
     manifestPath: string,
     items: HostSidebarItem[],
     instances: PluginRuntimeRecord[],
+    options: LoadPluginsOptions,
 ): Promise<PluginLoadInfo> {
     const manifestUrl = absolutePublicUrl(manifestPath.replace(/^\//, ""))
     let manifest: PluginManifest
@@ -163,7 +168,7 @@ async function loadPluginFromManifest(
                 items.push({...item, pluginId: manifest.id})
                 return item.id
             },
-            api: createHostApi(manifest.permissions),
+            api: createHostApi(manifest.permissions, {serverData: options.serverData}),
             preact,
             hooks,
         }

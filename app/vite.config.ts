@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
 import type { Plugin as VitePlugin } from 'vite';
 import { defineConfig } from 'vite';
+import { getTestServerData } from './server/routes/test-server-data';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -35,8 +36,37 @@ function orcaPluginHotReload(): VitePlugin {
   };
 }
 
+function orcaTestServerDataApi(): VitePlugin {
+  return {
+    name: 'orca-test-server-data-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/test-server-data', async (req, res) => {
+        if (req.method !== 'GET') {
+          res.statusCode = 405;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+          return;
+        }
+
+        try {
+          const rows = await getTestServerData();
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(rows));
+        } catch (error) {
+          console.error('[orca] failed to load /api/test-server-data:', error);
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Internal Server Error' }));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [preact(), tailwindcss(), orcaPluginHotReload()],
+  plugins: [preact(), tailwindcss(), orcaPluginHotReload(), orcaTestServerDataApi()],
   server: {
     fs: { allow: ['..'] },
   },
