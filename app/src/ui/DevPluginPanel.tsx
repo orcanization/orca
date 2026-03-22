@@ -9,7 +9,7 @@ export function DevPluginPanel({ plugins }: DevPluginPanelProps) {
   if (!import.meta.env.DEV) return null;
 
   return (
-    <div class="mb-4 rounded-lg border border-zinc-700/80 bg-zinc-950 p-2.5 text-xs">
+    <div class="mb-4 rounded-lg bg-primary-surface border border-primary-outline p-2.5 text-xs">
       <div class="mb-1.5 font-semibold text-blue-400">Dev</div>
       <p class="mb-2 leading-snug text-zinc-500">Run plugin build in watch mode for hot reload.</p>
       <ul class="list-none space-y-0 p-0">

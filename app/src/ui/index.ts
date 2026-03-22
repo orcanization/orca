@@ -1,7 +1,7 @@
 export { AppLayout } from './AppLayout';
 export { DevPluginPanel } from './DevPluginPanel';
 export { MainPanel } from './MainPanel';
-export { Sidebar } from './Sidebar';
-export { SidebarNav } from './SidebarNav';
-export { SidebarNavButton } from './SidebarNavButton';
-export { SidebarSectionTitle } from './SidebarSectionTitle';
+export { Sidebar } from './sidebar/Sidebar';
+export { SidebarNav } from './sidebar/SidebarNav';
+export { SidebarNavButton } from './sidebar/SidebarNavButton';
+export { SidebarSectionTitle } from './sidebar/SidebarSectionTitle';

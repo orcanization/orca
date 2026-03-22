@@ -10,5 +10,8 @@
     "build": "npm run build -w plugin-sdk && npm run build -w @orca/example-plugin && npm run build -w @orca/app",
     "dev": "npm run build -w plugin-sdk && npm run build -w @orca/example-plugin && npm run dev -w @orca/app",
     "dev:plugin": "npm run build:watch -w @orca/example-plugin"
+  },
+  "dependencies": {
+    "@untitledui/icons": "^0.0.21"
   }
 }

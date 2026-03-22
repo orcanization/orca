@@ -1,14 +1,27 @@
 @import 'tailwindcss';
 
+@theme{
+    --color-primary: oklch(98% 0% 68deg);
+    --color-primary-surface: oklch(99% 0% 68deg);
+    --color-primary-muted: oklch(94% 0% 68deg);
+
+    --color-primary-outline: oklch(96% 0% 68deg);
+
+    --color-primary-text: oklch(46% 0% 68deg);
+
+    --color-accent: oklch(58.5% 0.233 277.117);
+    --color-accent-light: oklch(87% 0.065 274.039);
+}
+
 /* Include plugin packages so Tailwind sees classes used inside dynamically loaded bundles. */
 @source '../../plugins/**/*.tsx';
 
 @layer base {
-  body {
-    @apply m-0 min-h-screen bg-[#0f1419] font-sans text-zinc-100 antialiased;
-  }
+    body {
+        @apply m-0 min-h-screen bg-primary-surface font-sans antialiased;
+    }
 
-  #app {
-    @apply min-h-screen;
-  }
+    #app {
+        @apply min-h-screen;
+    }
 }

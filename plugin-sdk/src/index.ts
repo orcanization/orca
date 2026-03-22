@@ -26,6 +26,7 @@ export type MockDataRow = {
 export type SidebarItem = {
   id: string;
   title: string;
+  icon: string;
   /** Called by the host when this item is selected; return Preact nodes. */
   render: () => unknown;
 };
