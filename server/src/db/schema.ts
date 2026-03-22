@@ -1,14 +1,8 @@
 import {integer, pgTable, serial, text, timestamp, varchar} from "drizzle-orm/pg-core"
 
-export const tableWorkspaces = pgTable("workspace", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-})
-
 export const tableProjects = pgTable("project", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  workspaceId: integer("workspace_id").notNull().references(() => tableWorkspaces.id)
 })
 
 export const tableTasks = pgTable("task", {
