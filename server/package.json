@@ -1,0 +1,28 @@
+{
+  "name": "@orca/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e .env -- tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "dotenv -e .env -- node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.1.0",
+    "better-sqlite3": "^12.8.0",
+    "drizzle-orm": "^0.45.1",
+    "fastify": "^5.6.1",
+    "pg": "^8.20.0",
+    "postgres": "^3.4.8"
+  },
+  "devDependencies": {
+    "@orca/plugin-sdk": "file:../plugin-sdk",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.20.0",
+    "dotenv-cli": "^10.0.0",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.20.6",
+    "typescript": "^5.7.2"
+  }
+}

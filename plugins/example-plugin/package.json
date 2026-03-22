@@ -8,6 +8,7 @@
     "build:watch": "vite build --watch"
   },
   "dependencies": {
+    "@orca/plugin-ui": "file:../../plugin-ui",
     "@orca/plugin-sdk": "file:../../plugin-sdk",
     "dayjs": "^1.11.13"
   },

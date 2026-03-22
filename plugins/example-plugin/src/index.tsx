@@ -1,4 +1,5 @@
 import type {PluginContext} from "@orca/plugin-sdk"
+import {SidebarSectionTitle} from "@orca/plugin-ui"
 import dayjs from "dayjs"
 import {useEffect, useState} from "preact/hooks"
 
@@ -10,6 +11,7 @@ export function activate(context: PluginContext): void | (() => void) {
     const sidebarId = context.registerSidebarItem({
         id: "example-plugin",
         title: "Example plugin",
+        icon: "plug",
         render: () => <ExamplePanel api={context.api} permissions={context.permissions}/>,
     })
 
@@ -18,22 +20,18 @@ export function activate(context: PluginContext): void | (() => void) {
     }
 }
 
-function ExamplePanel({
-                          api,
-                          permissions,
-                      }: {
+function ExamplePanel({api, permissions,}: {
     api: PluginContext["api"];
     permissions: string[];
 }) {
-    const [rows, setRows] = useState<Awaited<ReturnType<typeof api.getData>>>([])
+    const [users, setUsers] = useState<Awaited<ReturnType<typeof api.getUsers>> | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let cancelled = false
-        api
-            .getData()
-            .then((data) => {
-                if (!cancelled) setRows(data)
+        api.getUsers()
+            .then((nextData) => {
+                if (!cancelled) setUsers(nextData)
             })
             .catch((e: unknown) => {
                 if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load data")
@@ -45,27 +43,30 @@ function ExamplePanel({
 
     return (
         <div class="plugin-example">
-            <h2>Example plugin</h2>
+            <SidebarSectionTitle>Example plugin</SidebarSectionTitle>
             <p class="plugin-example__muted">
                 Granted permissions:{" "}
                 <code>{permissions.length ? permissions.join(", ") : "(none)"}</code>
             </p>
             <p class="plugin-example__hint">
-                Data comes from <code>context.api.getData()</code> (host server API). Date below uses{" "}
+                Data comes from <code>context.api.getUsers()</code> (host server API). Date below uses{" "}
                 <code>dayjs</code> bundled with this plugin.
             </p>
+            <p class="plugin-example__muted">Now: {dayjs().format("YYYY-MM-DD HH:mm")}</p>
             {error ? <p class="plugin-example__error">{error}</p> : null}
-            <ul class="plugin-example__list">
-                {rows.map((row) => (
-                    <li key={row.id}>
-                        <strong>{row.name}</strong> — {row.email}
-                        <br/>
-                        <span class="plugin-example__muted">
-              created: {dayjs(row.createdAt).format("YYYY-MM-DD HH:mm")}
-            </span>
-                    </li>
-                ))}
-            </ul>
+
+            <SidebarSectionTitle>Registered users</SidebarSectionTitle>
+            {users ? (
+                users.users.length > 0 ? (
+                    users.users.map((user => {
+                        return (<p>
+                            <strong>{user.displayName}</strong> (@{user.username})
+                        </p>)
+                    }))
+                ) : (
+                    <p class="plugin-example__muted">No users registered</p>
+                )
+            ) : null}
         </div>
     )
 }

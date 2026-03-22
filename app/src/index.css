@@ -11,10 +11,14 @@
 
     --color-accent: oklch(58.5% 0.233 277.117);
     --color-accent-light: oklch(87% 0.065 274.039);
+
+
+    --font-sans: "Helvetica Neue", sans-serif;
 }
 
 /* Include plugin packages so Tailwind sees classes used inside dynamically loaded bundles. */
 @source '../../plugins/**/*.tsx';
+@source '../../plugin-ui/src/**/*.tsx';
 
 @layer base {
     body {
