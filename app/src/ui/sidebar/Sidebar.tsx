@@ -3,6 +3,9 @@ import {DevPluginPanel} from "../DevPluginPanel"
 import {SidebarNav} from "./SidebarNav"
 import type {HostSidebarItem, PluginLoadInfo} from "../../plugin-engine/load-plugins"
 import {Divider} from "../Divider"
+import {SidebarNavButton} from "./SidebarNavButton"
+import {PlusCircle} from "@untitledui/icons"
+import {ID_PROJECT_CREATE_SCREEN} from "../projects/project-create"
 
 type Props = {
     pluginInfos: PluginLoadInfo[],
@@ -24,6 +27,9 @@ export function Sidebar({pluginInfos, items, selectedId, setSelectedId, loadErro
                 <Divider/>
 
                 <SidebarSectionTitle>Projects</SidebarSectionTitle>
+                <SidebarNavButton template={true} active={false} onClick={() => setSelectedId(ID_PROJECT_CREATE_SCREEN)}>
+                    <PlusCircle class="group-hover:rotate-180 transition-transform" size=".95rem"/> Create Project
+                </SidebarNavButton>
             </div>
 
             <DevPluginPanel plugins={pluginInfos}/>
