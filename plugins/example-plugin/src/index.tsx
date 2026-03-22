@@ -2,6 +2,7 @@ import type {PluginContext} from "@orca/plugin-sdk"
 import {SidebarSectionTitle} from "@orca/plugin-ui"
 import dayjs from "dayjs"
 import {useEffect, useState} from "preact/hooks"
+import {PuzzlePiece01} from "@untitledui/icons"
 
 /**
  * Optional cleanup — host calls this before hot reload / unload.
@@ -11,7 +12,7 @@ export function activate(context: PluginContext): void | (() => void) {
     const sidebarId = context.registerSidebarItem({
         id: "example-plugin",
         title: "Example plugin",
-        icon: "plug",
+        icon: PuzzlePiece01,
         render: () => <ExamplePanel api={context.api} permissions={context.permissions}/>,
     })
 

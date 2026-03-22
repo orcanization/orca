@@ -3,9 +3,12 @@ import {useCallback, useEffect, useRef, useState} from "preact/hooks"
 import type {HostSidebarItem, PluginLoadInfo, PluginRuntimeRecord} from "./plugin-engine/load-plugins"
 import {loadPlugins, unloadInstances} from "./plugin-engine/load-plugins"
 import {AppLayout, MainPanel, Sidebar} from "./ui"
+import {taskSidebarItem} from "./ui/tasks/tasks"
 
 export function App() {
-    const [items, setItems] = useState<HostSidebarItem[]>([])
+    const [items, setItems] = useState<HostSidebarItem[]>([
+        taskSidebarItem
+    ])
     const [pluginInfos, setPluginInfos] = useState<PluginLoadInfo[]>([])
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const [loadError, setLoadError] = useState<string | null>(null)
@@ -19,7 +22,7 @@ export function App() {
         try {
             const {items: next, instances, infos} = await loadPlugins()
             instancesRef.current = instances
-            setItems(next)
+            setItems([...items, ...next])
             setPluginInfos(infos)
             setSelectedId((prev) => {
                 if (prev && next.some((i) => i.id === prev)) return prev

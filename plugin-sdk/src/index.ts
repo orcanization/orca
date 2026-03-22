@@ -1,4 +1,5 @@
 import {UserEntity} from "./entities/user.js"
+import type { ComponentType } from "preact";
 
 export type {UserEntity} from "./entities/user.js"
 
@@ -22,7 +23,7 @@ export type PluginManifest = {
 export type SidebarItem = {
     id: string;
     title: string;
-    icon: string;
+    icon: ComponentType;
     /** Called by the host when this item is selected; return Preact nodes. */
     render: () => unknown;
 };

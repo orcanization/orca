@@ -8,6 +8,7 @@
     --color-primary-outline: oklch(96% 0% 68deg);
 
     --color-primary-text: oklch(46% 0% 68deg);
+    --color-primary-text-muted: oklch(66% 0% 68deg);
 
     --color-accent: oklch(58.5% 0.233 277.117);
     --color-accent-light: oklch(87% 0.065 274.039);
